@@ -1,13 +1,15 @@
 services:
   web:
+    container_name: odoo20
     image: odoo:latest
+    command: ["--http-interface=0.0.0.0"]
     depends_on:
       - db
     ports:
-      - "8069:8069"
+      - "8033:8069"
     volumes:
       - odoo-web-data:/var/lib/odoo
-      - ./addons:/mnt/extra-addons
+      - ./addons/extra-addons:/mnt/extra-addons:Z
     environment:
       - HOST=db
       - USER=odoo
@@ -15,12 +17,15 @@ services:
     restart: unless-stopped
 
   db:
+    container_name: odoo20db
     image: postgres:16
+    ports:
+      - "5439:5432"
     environment:
       - POSTGRES_DB=postgres
       - POSTGRES_PASSWORD=odoo
       - POSTGRES_USER=odoo
-      - PGDATA=/var/lib/postgresql/data/pgdata
+      - PGDATA=/var/lib/postgresql/data/pgdata:Z
     volumes:
       - odoo-db-data:/var/lib/postgresql/data/pgdata
     restart: unless-stopped
