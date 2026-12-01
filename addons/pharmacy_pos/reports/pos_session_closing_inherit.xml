@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="pos_session_sales_details_pharmacy"
+                  inherit_id="point_of_sale.pos_session_sales_details">
+            <xpath expr="//div[@id='end_report']" position="before">
+                <div class="mt-4" id="pharmacy_closing_summary" style="break-inside: avoid;">
+                    <h6 class="bg-300 p-1 fw-bold">Pharmacy Daily Closing Summary</h6>
+
+                    <div class="row mt-2">
+                        <div class="col-7">
+                            <strong>Payment Channel Breakdown</strong>
+                            <table class="table table-sm table-bordered mt-1">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Payment Method</th>
+                                        <th>Channel</th>
+                                        <th class="text-end">Txns</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not pharmacy_payment_summary">
+                                        <td colspan="4" class="text-center text-muted">
+                                            No payments recorded for this period.
+                                        </td>
+                                    </tr>
+                                    <tr t-foreach="pharmacy_payment_summary" t-as="pm">
+                                        <td t-out="pm['name']"/>
+                                        <td t-out="pm['category']"/>
+                                        <td class="text-end" t-out="pm['tx_count']"/>
+                                        <td class="text-end">
+                                            <t t-if="currency['position']">
+                                                <span t-out="pm['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                <span t-out="currency['symbol']"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-out="currency['symbol']"/>
+                                                <span t-out="pm['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table class="table table-sm table-borderless mt-1">
+                                <tbody>
+                                    <tr t-foreach="pharmacy_payment_buckets" t-as="bucket" class="border-bottom">
+                                        <td class="fw-bold" t-out="bucket['category']"/>
+                                        <td class="text-end fw-bold">
+                                            <t t-if="currency['position']">
+                                                <span t-out="bucket['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                <span t-out="currency['symbol']"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-out="currency['symbol']"/>
+                                                <span t-out="bucket['total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-5">
+                            <strong>Prescription (Rx) Dispensing Summary</strong>
+                            <table class="table table-sm table-bordered mt-1">
+                                <tbody>
+                                    <tr>
+                                        <td>Rx Orders Dispensed</td>
+                                        <td class="text-end fw-bold" t-out="pharmacy_rx_summary['rx_order_count']"/>
+                                    </tr>
+                                    <tr>
+                                        <td>Rx Order Lines</td>
+                                        <td class="text-end fw-bold" t-out="pharmacy_rx_summary['rx_line_count']"/>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Rx Units Dispensed</td>
+                                        <td class="text-end fw-bold" t-out="pharmacy_rx_summary['rx_qty_total']"/>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Rx Sales Value</td>
+                                        <td class="text-end fw-bold">
+                                            <t t-if="currency['position']">
+                                                <span t-out="pharmacy_rx_summary['rx_revenue_total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                                <span t-out="currency['symbol']"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-out="currency['symbol']"/>
+                                                <span t-out="pharmacy_rx_summary['rx_revenue_total']" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_pharmacy" model="ir.ui.view">
+        <field name="name">product.template.common.form.pharmacy</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <group name="pharmacy_quick_scan" class="border rounded p-2 mb-2 bg-light">
+                    <group string="Smart Barcode / GS1 Auto-Entry">
+                        <field name="scan_barcode_input"
+                               placeholder="Scan 1D EAN/UPC or 2D GS1 DataMatrix (01)...(17)...(10)..."/>
+                        <field name="scan_lookup_note" invisible="not scan_lookup_note"/>
+                    </group>
+                    <group>
+                        <div class="d-flex gap-2 align-items-center mt-2">
+                            <button name="action_scan_and_autofill_medicine"
+                                    string="Scan &amp; Auto-Fill Medicine"
+                                    type="object"
+                                    class="btn-primary"/>
+                            <button name="action_create_initial_lot_from_scan"
+                                    string="Create Scanned Batch &amp; Stock"
+                                    type="object"
+                                    class="btn-secondary"
+                                    invisible="not scanned_lot_name or not id"/>
+                        </div>
+                        <field name="scanned_lot_name" invisible="not scanned_lot_name"/>
+                        <field name="scanned_expiry_date" invisible="not scanned_expiry_date"/>
+                        <field name="scanned_opening_qty" invisible="not scanned_lot_name"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Pharmacy Details" name="pharmacy_details">
+                    <group name="pharmacy_details_container">
+                        <group string="Clinical &amp; Formulation Info" name="clinical_formulation_info">
+                            <field name="generic_salt" placeholder="e.g., Paracetamol"/>
+                            <field name="strength" placeholder="e.g., 500mg, 250mg/5ml"/>
+                            <field name="medicine_form"/>
+                            <field name="prescription_required"/>
+                        </group>
+                        <group string="Packaging &amp; Storage" name="packaging_storage">
+                            <field name="pack_size" placeholder="e.g., 1 Strip = 10 Tablets"/>
+                            <field name="manufacturer_id" options="{'no_quick_create': True}"/>
+                            <field name="rack_location" placeholder="e.g., A-12"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_search_view_pharmacy" model="ir.ui.view">
+        <field name="name">product.template.search.pharmacy</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_tag_ids']" position="after">
+                <field name="generic_salt"/>
+                <field name="manufacturer_id"/>
+                <field name="rack_location"/>
+            </xpath>
+            <xpath expr="//filter[@name='filter_to_purchase']" position="after">
+                <separator/>
+                <filter string="Prescription Required (Rx)"
+                        name="filter_prescription_required"
+                        domain="[('prescription_required', '=', True)]"/>
+                <filter string="OTC / Non-Prescription"
+                        name="filter_otc"
+                        domain="[('prescription_required', '=', False)]"/>
+            </xpath>
+            <xpath expr="//search/group" position="inside">
+                <filter string="Manufacturer"
+                        name="group_by_manufacturer_id"
+                        context="{'group_by': 'manufacturer_id'}"/>
+                <filter string="Dosage Form"
+                        name="group_by_medicine_form"
+                        context="{'group_by': 'medicine_form'}"/>
+                <filter string="Shelf / Rack Location"
+                        name="group_by_rack_location"
+                        context="{'group_by': 'rack_location'}"/>
+                <filter string="Prescription Required (Rx)"
+                        name="group_by_prescription_required"
+                        context="{'group_by': 'prescription_required'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

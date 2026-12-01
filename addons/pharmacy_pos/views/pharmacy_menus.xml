@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Point of Sale -> Reporting -->
+    <menuitem id="menu_pos_pharmacy_loss_report"
+              name="Expiry &amp; Wastage Loss Report"
+              parent="point_of_sale.menu_point_rep"
+              action="action_pharmacy_loss_report_wizard"
+              sequence="15"/>
+
+    <menuitem id="menu_pos_pharmacy_daily_closing"
+              name="Daily POS Sales &amp; Payment Summary"
+              parent="point_of_sale.menu_point_rep"
+              action="point_of_sale.action_report_pos_details"
+              sequence="16"/>
+
+    <!-- Inventory -> Products -->
+    <menuitem id="menu_stock_pharmacy_quick_scan"
+              name="Quick Scan New Medicine"
+              parent="stock.menu_stock_inventory_control"
+              action="action_pharmacy_quick_scan_wizard"
+              sequence="15"/>
+
+    <!-- Inventory -> Reporting -->
+    <menuitem id="menu_stock_pharmacy_loss_report"
+              name="Expiry &amp; Wastage Loss Report"
+              parent="stock.menu_warehouse_report"
+              action="action_pharmacy_loss_report_wizard"
+              sequence="92"/>
+</odoo>

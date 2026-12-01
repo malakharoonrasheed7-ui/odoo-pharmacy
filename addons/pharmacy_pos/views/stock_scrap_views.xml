@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_scrap_move_form_pharmacy" model="ir.ui.view">
+        <field name="name">stock.scrap.move.form.pharmacy</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_scrap_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='scrap_reason_tag_ids']" position="after">
+                <field name="pharmacy_loss_reason" readonly="state in ('done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_scrap_move_list_pharmacy" model="ir.ui.view">
+        <field name="name">stock.scrap.move.list.pharmacy</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_scrap_move_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="pharmacy_loss_reason" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

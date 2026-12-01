@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="pos_orderline_receipt_information_pharmacy"
+                  inherit_id="point_of_sale.pos_orderline_receipt_information">
+            <xpath expr="//div[@name='extra-info']" position="before">
+                <div t-if="line['pharmacy_lot_details']" class="text-small pharmacy-lot-receipt">
+                    <t t-foreach="line['pharmacy_lot_details']" t-as="lot_info">
+                        <div class="pharmacy-lot-line">
+                            <span>Batch No.: <t t-out="lot_info['lot_name']"/></span>
+                            <span t-if="lot_info['expiration_date']"> | Exp. Date: <t t-out="lot_info['expiration_date']"/></span>
+                        </div>
+                    </t>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

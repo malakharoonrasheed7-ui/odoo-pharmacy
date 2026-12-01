@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pharmacy_pos.ProductCard" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('product-content')]" position="attributes">
+            <attribute name="class" add="flex-column" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('product-name')]" position="after">
+            <div t-if="this.props.product.generic_salt or this.props.product.strength or this.props.product.rack_location or this.props.product.prescription_required"
+                 class="pharmacy-product-meta text-muted d-flex flex-wrap align-items-center gap-1 mt-1"
+                 style="font-size: 0.72rem; line-height: 1.15;">
+                <span t-if="this.props.product.prescription_required"
+                      class="badge text-bg-danger px-1 py-0">Rx</span>
+                <span t-if="this.props.product.generic_salt"
+                      class="text-truncate"
+                      t-out="this.props.product.generic_salt"/>
+                <span t-if="this.props.product.strength"
+                      t-out="this.props.product.strength"/>
+                <span t-if="this.props.product.rack_location"
+                      class="badge text-bg-light border text-dark px-1 py-0">
+                    Rack: <t t-out="this.props.product.rack_location"/>
+                </span>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="pharmacy_pos.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension">
+        <xpath expr="//ul[hasclass('info-list')]" position="inside">
+            <li t-if="vals.pharmacyMeta" class="pharmacy-orderline-meta text-muted small" t-out="vals.pharmacyMeta"/>
+            <li t-if="vals.pharmacyLotDetails"
+                t-foreach="vals.pharmacyLotDetails"
+                t-as="lotInfo"
+                t-key="lotInfo_index"
+                class="pharmacy-lot-expiry text-muted small">
+                <span>Batch No.: <t t-out="lotInfo.lot_name"/></span>
+                <span t-if="lotInfo.expiration_date"> | Exp. Date: <t t-out="lotInfo.expiration_date"/></span>
+            </li>
+        </xpath>
+    </t>
+</templates>

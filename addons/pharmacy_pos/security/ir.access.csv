@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_pharmacy_loss_report_wizard_user,pharmacy.loss.report.wizard.user,pharmacy.loss.report.wizard,base.group_user,crud,
+access_pharmacy_loss_report_wizard_pos_manager,pharmacy.loss.report.wizard.pos.manager,pharmacy.loss.report.wizard,point_of_sale.group_pos_manager,crud,
+access_pharmacy_quick_scan_wizard_user,pharmacy.quick.scan.wizard.user,pharmacy.quick.scan.wizard,base.group_user,crud,
+access_pharmacy_quick_scan_wizard_stock_user,pharmacy.quick.scan.wizard.stock.user,pharmacy.quick.scan.wizard,stock.group_stock_user,crud,

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pharmacy_loss_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="report_data" t-value="o._get_report_data()"/>
+                <t t-set="currency" t-value="report_data['currency']"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="mb-4 pb-2 border-bottom">
+                            <h2 class="mb-1">Pharmacy Expiry &amp; Wastage Financial Loss Report</h2>
+                            <div class="row mt-2 text-muted small">
+                                <div class="col-4">
+                                    <strong>Pharmacy:</strong>
+                                    <span t-out="report_data['company'].name"/>
+                                </div>
+                                <div class="col-4">
+                                    <strong>Period:</strong>
+                                    <span t-out="report_data['date_from']"/> to <span t-out="report_data['date_to']"/>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <strong>Loss Category:</strong>
+                                    <span t-out="report_data['loss_category_label']"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-3 mb-2">Section A: Scrapped / Written-Off Medicines</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Medicine Name</th>
+                                    <th>Generic Salt</th>
+                                    <th>Batch / Lot No.</th>
+                                    <th>Loss Reason</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit Cost</th>
+                                    <th class="text-end">Total Loss</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="not report_data['scrapped_rows']">
+                                    <td colspan="8" class="text-center text-muted">
+                                        No scrapped or written-off medicine moves found in the selected period.
+                                    </td>
+                                </tr>
+                                <tr t-foreach="report_data['scrapped_rows']" t-as="row">
+                                    <td t-out="row['date']"/>
+                                    <td t-out="row['product_name']"/>
+                                    <td t-out="row['generic_salt']"/>
+                                    <td t-out="row['lot_names']"/>
+                                    <td t-out="row['loss_reason']"/>
+                                    <td class="text-end">
+                                        <span t-out="row['qty']"/> <span t-out="row['uom']"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="row['unit_cost']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    </td>
+                                    <td class="text-end fw-bold">
+                                        <span t-out="row['total_loss']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="report_data['scrapped_rows']">
+                                <tr class="table-secondary fw-bold">
+                                    <td colspan="7" class="text-end">Total Scrapped / Written-Off Loss</td>
+                                    <td class="text-end">
+                                        <span t-out="report_data['total_scrapped_loss']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <h4 class="mt-4 mb-2">Section B: Un-Scrapped Expired Stock Still on Shelves</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Medicine Name</th>
+                                    <th>Batch / Lot No.</th>
+                                    <th>Expiry Date</th>
+                                    <th class="text-end">On-Hand Qty</th>
+                                    <th class="text-end">Cost Value at Risk</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="not report_data['unscrapped_rows']">
+                                    <td colspan="5" class="text-center text-muted">
+                                        No un-scrapped expired batches currently remain in internal stock.
+                                    </td>
+                                </tr>
+                                <tr t-foreach="report_data['unscrapped_rows']" t-as="row">
+                                    <td t-out="row['product_name']"/>
+                                    <td t-out="row['lot_name']"/>
+                                    <td t-out="row['expiry_date']"/>
+                                    <td class="text-end">
+                                        <span t-out="row['qty']"/> <span t-out="row['uom']"/>
+                                    </td>
+                                    <td class="text-end fw-bold text-danger">
+                                        <span t-out="row['value_at_risk']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="report_data['unscrapped_rows']">
+                                <tr class="table-secondary fw-bold">
+                                    <td colspan="4" class="text-end">Total Expired Stock Value at Risk</td>
+                                    <td class="text-end text-danger">
+                                        <span t-out="report_data['total_unscrapped_risk']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="row justify-content-end mt-4" style="break-inside: avoid;">
+                            <div class="col-6">
+                                <div class="border rounded p-3 bg-light">
+                                    <h5 class="border-bottom pb-2 mb-2">Grand Total Financial Loss Summary</h5>
+                                    <table class="table table-sm table-borderless mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td>Scrapped / Written-Off Loss:</td>
+                                                <td class="text-end">
+                                                    <span t-out="report_data['total_scrapped_loss']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Un-Scrapped Expired Stock at Risk:</td>
+                                                <td class="text-end text-danger">
+                                                    <span t-out="report_data['total_unscrapped_risk']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                </td>
+                                            </tr>
+                                            <tr class="border-top fw-bold fs-5">
+                                                <td>Grand Total Financial Loss:</td>
+                                                <td class="text-end">
+                                                    <span t-out="report_data['grand_total_loss']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

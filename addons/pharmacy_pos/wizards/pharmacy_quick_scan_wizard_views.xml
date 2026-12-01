@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharmacy_quick_scan_wizard_form" model="ir.ui.view">
+        <field name="name">pharmacy.quick.scan.wizard.form</field>
+        <field name="model">pharmacy.quick.scan.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Quick Scan New Medicine">
+                <div class="alert alert-danger" role="alert" invisible="not is_duplicate">
+                    <strong>Duplicate Barcode Detected:</strong>
+                    Medicine <field name="existing_product_id" readonly="1" class="oe_inline fw-bold"/> already uses this barcode.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="is_duplicate or not barcode or name">
+                    <strong>Barcode &amp; Batch Decoded!</strong>
+                    This GTIN is not in public online directories. Enter the <strong>Medicine / Brand Name</strong> below
+                    (e.g. <em>Panadol 500mg</em>, <em>Augmentin 625mg</em>) — Generic Salt, Strength &amp; Rx will auto-fill if matched, then click <strong>Create Medicine</strong>.
+                </div>
+                <group name="scan_header">
+                    <group string="1. Barcode / GS1 DataMatrix Scanner">
+                        <field name="scan_input"
+                               default_focus="1"
+                               placeholder="Scan 1D EAN/UPC or 2D GS1 DataMatrix (01)...(17)...(10)..."/>
+                        <field name="barcode"/>
+                        <field name="lookup_source"/>
+                        <field name="is_duplicate" invisible="1"/>
+                    </group>
+                    <group string="Scan Action">
+                        <button name="action_parse_and_lookup"
+                                string="Scan &amp; Auto-Fill Medicine"
+                                type="object"
+                                class="btn-secondary"/>
+                    </group>
+                </group>
+                <group name="medicine_details">
+                    <group string="2. Clinical &amp; Formulation Info">
+                        <field name="name" placeholder="e.g., Panadol Extra"/>
+                        <field name="generic_salt" placeholder="e.g., Paracetamol + Caffeine"/>
+                        <field name="strength" placeholder="e.g., 500mg"/>
+                        <field name="medicine_form"/>
+                        <field name="prescription_required"/>
+                    </group>
+                    <group string="3. Packaging, Pricing &amp; Storage">
+                        <field name="pack_size" placeholder="e.g., 1 Strip = 10 Tablets"/>
+                        <field name="manufacturer_id"/>
+                        <field name="manufacturer_name" invisible="1"/>
+                        <field name="rack_location" placeholder="e.g., A-12"/>
+                        <field name="list_price"/>
+                        <field name="standard_price"/>
+                    </group>
+                </group>
+                <group string="4. Extracted GS1 Batch &amp; Opening Stock (Optional)"
+                       name="gs1_lot_group"
+                       invisible="not lot_name and not expiration_date">
+                    <group>
+                        <field name="lot_name"/>
+                        <field name="expiration_date"/>
+                        <field name="serial_number" invisible="not serial_number"/>
+                    </group>
+                    <group>
+                        <field name="create_initial_stock"/>
+                        <field name="opening_qty" invisible="not create_initial_stock"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_medicine"
+                            string="Create Medicine"
+                            type="object"
+                            class="btn-primary"
+                            invisible="is_duplicate"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pharmacy_quick_scan_wizard" model="ir.actions.act_window">
+        <field name="name">Quick Scan New Medicine</field>
+        <field name="res_model">pharmacy.quick.scan.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
