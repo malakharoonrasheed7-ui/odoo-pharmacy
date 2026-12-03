@@ -48,6 +48,30 @@ class ProductTemplate(models.Model):
         string="Shelf / Rack Location",
         index=True,
     )
+    drap_catalog_id = fields.Many2one(
+        comodel_name="pharmacy.drap.catalog",
+        string="DRAP Catalog Record",
+        ondelete="set null",
+        copy=False,
+    )
+    drap_registration_number = fields.Char(
+        string="DRAP Registration Number",
+        index=True,
+        copy=False,
+    )
+    drap_composition = fields.Text(
+        string="DRAP Composition / Description",
+        copy=False,
+    )
+    drap_manufacturer_license = fields.Char(
+        string="DRAP Manufacturer License",
+        copy=False,
+    )
+    drap_category = fields.Char(string="DRAP Category", copy=False)
+    drap_price_effective_from = fields.Date(
+        string="DRAP Price Effective From",
+        copy=False,
+    )
     scan_barcode_input = fields.Char(
         string="Scan Barcode / GS1 DataMatrix",
         help="Scan a 1D EAN/UPC barcode or 2D GS1 DataMatrix to auto-fill medicine details.",
@@ -199,7 +223,12 @@ class ProductTemplate(models.Model):
         for template in self:
             raw_code = template.scan_barcode_input or template.barcode
             if not raw_code:
-                raise UserError(_("Please scan or enter a 1D barcode or 2D GS1 DataMatrix first."))
+                raise UserError(
+                    _(
+                        "Nothing has been scanned yet. Click 'Scan with Camera' next to the scan field, "
+                        "or focus that field and scan with a handheld reader."
+                    )
+                )
             res = template._apply_scanned_barcode_data(raw_code)
             duplicate = res.get("duplicate")
             if duplicate:

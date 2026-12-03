@@ -21,6 +21,7 @@
         "views/product_template_views.xml",
         "views/stock_lot_views.xml",
         "views/stock_scrap_views.xml",
+        "views/pharmacy_drap_catalog_views.xml",
         "receipt/pos_order_receipt.xml",
         "wizards/pharmacy_loss_report_wizard_views.xml",
         "wizards/pharmacy_quick_scan_wizard_views.xml",
@@ -30,6 +31,11 @@
         "views/pharmacy_menus.xml",
     ],
     "assets": {
+        "web.assets_backend": [
+            "pharmacy_pos/static/src/js/pharmacy_drap_scanner.js",
+            "pharmacy_pos/static/src/xml/pharmacy_drap_scanner.xml",
+            "pharmacy_pos/static/src/scss/pharmacy_drap_scanner.scss",
+        ],
         "point_of_sale._assets_pos": [
             "pharmacy_pos/static/src/js/pos_pharmacy.js",
             "pharmacy_pos/static/src/xml/pos_receipt.xml",

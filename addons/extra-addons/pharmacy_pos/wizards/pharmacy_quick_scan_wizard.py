@@ -13,9 +13,24 @@ class PharmacyQuickScanWizard(models.TransientModel):
 
     scan_input = fields.Char(
         string="Scan Barcode / GS1 DataMatrix",
-        help="Place cursor here and scan medicine box with USB/Bluetooth scanner.",
+        help="Scan with a handheld reader or use the camera button for a 1D/2D barcode.",
     )
     barcode = fields.Char(string="GTIN / Barcode")
+    drap_catalog_id = fields.Many2one(
+        comodel_name="pharmacy.drap.catalog",
+        string="DRAP Catalog Medicine",
+        domain="[('active', '=', True)]",
+        help="Search the locally imported DRAP catalog by medicine name or registration number.",
+    )
+    drap_search_query = fields.Char(
+        string="Online DRAP Search",
+        help="Search the DRAP public price index by product name or registration number.",
+    )
+    drap_registration_number = fields.Char(string="DRAP Registration Number")
+    drap_composition = fields.Text(string="DRAP Composition / Description")
+    drap_manufacturer_license = fields.Char(string="DRAP Manufacturer License")
+    drap_category = fields.Char(string="DRAP Category")
+    drap_price_effective_from = fields.Date(string="DRAP Price Effective From")
     existing_product_id = fields.Many2one(
         comodel_name="product.template",
         string="Existing Medicine Match",
@@ -119,7 +134,33 @@ class PharmacyQuickScanWizard(models.TransientModel):
                 if partner:
                     self.manufacturer_id = partner.id
         else:
-            self.lookup_source = lookup.get("source")
+            self.lookup_source = _(
+                "Barcode decoded. Search the local DRAP catalog by medicine name or registration number; enter details manually if there is no match."
+            )
+
+    def _apply_drap_catalog_record(self):
+        self.ensure_one()
+        record = self.drap_catalog_id
+        if not record:
+            return
+        self.name = record.name
+        self.drap_registration_number = record.registration_number
+        self.drap_composition = record.composition
+        self.drap_manufacturer_license = record.manufacturer_license
+        self.drap_category = record.category
+        self.drap_price_effective_from = record.effective_from
+        self.pack_size = record.pack_size
+        self.list_price = record.price
+        self.manufacturer_name = record.manufacturer
+        if record.manufacturer:
+            partner = self._resolve_manufacturer_partner(record.manufacturer)
+            self.manufacturer_id = partner.id if partner else False
+        self.lookup_source = _("Loaded from the local DRAP catalog.")
+
+    @api.onchange("drap_catalog_id")
+    def _onchange_drap_catalog_id(self):
+        if self.drap_catalog_id:
+            self._apply_drap_catalog_record()
 
     @api.onchange("scan_input")
     def _onchange_scan_input(self):
@@ -158,6 +199,32 @@ class PharmacyQuickScanWizard(models.TransientModel):
         if not raw_code:
             raise UserError(_("Please scan or enter a barcode first."))
         self._populate_from_scan(raw_code)
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
+    def action_search_online_drap(self):
+        self.ensure_one()
+        query = (self.drap_search_query or "").strip()
+        records = self.env["pharmacy.drap.catalog"]._search_online(query)
+        if not records:
+            self.drap_catalog_id = False
+            self.lookup_source = _(
+                "No DRAP match found online. Enter the medicine details manually."
+            )
+        elif len(records) == 1:
+            self.drap_catalog_id = records
+            self._apply_drap_catalog_record()
+        else:
+            self.drap_catalog_id = False
+            self.lookup_source = _(
+                "%(count)s DRAP matches were added to the local catalog. Select the correct record above.",
+                count=len(records),
+            )
         return {
             "type": "ir.actions.act_window",
             "res_model": self._name,
@@ -212,6 +279,12 @@ class PharmacyQuickScanWizard(models.TransientModel):
             "manufacturer_id": manufacturer.id if manufacturer else False,
             "prescription_required": self.prescription_required,
             "rack_location": self.rack_location,
+            "drap_catalog_id": self.drap_catalog_id.id if self.drap_catalog_id else False,
+            "drap_registration_number": self.drap_registration_number,
+            "drap_composition": self.drap_composition,
+            "drap_manufacturer_license": self.drap_manufacturer_license,
+            "drap_category": self.drap_category,
+            "drap_price_effective_from": self.drap_price_effective_from,
             "scanned_lot_name": self.lot_name,
             "scanned_expiry_date": self.expiration_date,
             "scanned_opening_qty": self.opening_qty if self.create_initial_stock else 0.0,

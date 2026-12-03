@@ -3,3 +3,7 @@ access_pharmacy_loss_report_wizard_user,pharmacy.loss.report.wizard.user,pharmac
 access_pharmacy_loss_report_wizard_pos_manager,pharmacy.loss.report.wizard.pos.manager,pharmacy.loss.report.wizard,point_of_sale.group_pos_manager,crud,
 access_pharmacy_quick_scan_wizard_user,pharmacy.quick.scan.wizard.user,pharmacy.quick.scan.wizard,base.group_user,crud,
 access_pharmacy_quick_scan_wizard_stock_user,pharmacy.quick.scan.wizard.stock.user,pharmacy.quick.scan.wizard,stock.group_stock_user,crud,
+access_pharmacy_drap_catalog_user,DRAP catalog user,pharmacy.drap.catalog,base.group_user,r,
+access_pharmacy_drap_catalog_manager,DRAP catalog manager,pharmacy.drap.catalog,stock.group_stock_manager,crud,
+access_pharmacy_drap_import_manager,DRAP import manager,pharmacy.drap.import,stock.group_stock_manager,crud,
+access_pharmacy_drap_export_user,DRAP catalog export user,pharmacy.drap.export.wizard,base.group_user,crud,

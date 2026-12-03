@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pharmacy_pos.CameraBarcodeCharField"
+       t-inherit="web.CharField"
+       t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_field_input_buttons')]" position="inside">
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                    title="Open camera scanner"
+                    aria-label="Scan with camera"
+                    t-on-click="this.onScanWithCamera">
+                <span class="fa fa-camera" aria-hidden="true"/>
+                <span>Scan with Camera</span>
+            </button>
+        </xpath>
+    </t>
+</templates>

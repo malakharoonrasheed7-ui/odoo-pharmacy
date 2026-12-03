@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharmacy_drap_catalog_list" model="ir.ui.view">
+        <field name="name">pharmacy.drap.catalog.list</field>
+        <field name="model">pharmacy.drap.catalog</field>
+        <field name="arch" type="xml">
+            <list string="DRAP Medicine Catalog" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_open_catalog_import"
+                            string="Import / Update DRAP Catalog"
+                            type="object"
+                            class="btn-primary"
+                            groups="stock.group_stock_manager"
+                            display="always"/>
+                    <button name="action_open_catalog_export"
+                            string="Export CSV / Excel"
+                            type="object"
+                            display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="registration_number"/>
+                <field name="manufacturer"/>
+                <field name="manufacturer_license" optional="hide"/>
+                <field name="category"/>
+                <field name="pack_size"/>
+                <field name="price"/>
+                <field name="effective_from"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pharmacy_drap_catalog_search" model="ir.ui.view">
+        <field name="name">pharmacy.drap.catalog.search</field>
+        <field name="model">pharmacy.drap.catalog</field>
+        <field name="arch" type="xml">
+            <search string="Search DRAP Medicines">
+                <field name="name"/>
+                <field name="registration_number"/>
+                <field name="manufacturer"/>
+                <field name="composition"/>
+                <filter string="Current Catalog"
+                        name="active_catalog"
+                        domain="[('active', '=', True)]"/>
+                <filter string="Archived Records"
+                        name="archived_catalog"
+                        domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pharmacy_drap_catalog" model="ir.actions.act_window">
+        <field name="name">DRAP Medicine Catalog</field>
+        <field name="res_model">pharmacy.drap.catalog</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pharmacy_drap_catalog_search"/>
+        <field name="context">{'search_default_active_catalog': 1}</field>
+    </record>
+
+    <record id="view_pharmacy_drap_catalog_form" model="ir.ui.view">
+        <field name="name">pharmacy.drap.catalog.form</field>
+        <field name="model">pharmacy.drap.catalog</field>
+        <field name="arch" type="xml">
+            <form string="DRAP Medicine Record" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Registration">
+                            <field name="registration_number"/>
+                            <field name="category"/>
+                            <field name="composition"/>
+                        </group>
+                        <group string="Manufacturer">
+                            <field name="manufacturer"/>
+                            <field name="manufacturer_license"/>
+                        </group>
+                    </group>
+                    <group string="Pack Price">
+                        <field name="pack_size"/>
+                        <field name="price"/>
+                        <field name="currency_label"/>
+                        <field name="effective_from"/>
+                    </group>
+                    <group string="Import Information">
+                        <field name="source_page"/>
+                        <field name="last_seen_import_id"/>
+                        <field name="active"/>
+                    </group>
+                    <field name="source_key" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pharmacy_drap_import_list" model="ir.ui.view">
+        <field name="name">pharmacy.drap.import.list</field>
+        <field name="model">pharmacy.drap.import</field>
+        <field name="arch" type="xml">
+            <list string="DRAP Import Jobs">
+                <field name="name"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'running'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="current_page"/>
+                <field name="last_page"/>
+                <field name="pages_processed"/>
+                <field name="records_processed"/>
+                <field name="started_at"/>
+                <field name="finished_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pharmacy_drap_import_form" model="ir.ui.view">
+        <field name="name">pharmacy.drap.import.form</field>
+        <field name="model">pharmacy.drap.import</field>
+        <field name="arch" type="xml">
+            <form string="DRAP Catalog Import">
+                <header>
+                    <button name="action_resume"
+                            string="Resume Import"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'failed'"/>
+                    <button name="action_start_new_import"
+                            string="Start New Full Import"
+                            type="object"
+                            invisible="state == 'running'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="running,done,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Progress">
+                            <field name="progress" widget="progressbar"/>
+                            <field name="current_page"/>
+                            <field name="last_page"/>
+                            <field name="pages_processed"/>
+                            <field name="records_processed"/>
+                        </group>
+                        <group string="Run Details">
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                        </group>
+                    </group>
+                    <group string="Import Error" invisible="not error_message">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="state != 'running'">
+                        The import runs in scheduled batches and can be resumed if interrupted.
+                        Keep this page open or return later to check progress.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pharmacy_drap_import" model="ir.actions.act_window">
+        <field name="name">DRAP Catalog Import Jobs</field>
+        <field name="res_model">pharmacy.drap.import</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_pharmacy_drap_export_wizard_form" model="ir.ui.view">
+        <field name="name">pharmacy.drap.export.wizard.form</field>
+        <field name="model">pharmacy.drap.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export DRAP Catalog">
+                <group>
+                    <field name="export_format"/>
+                </group>
+                <footer>
+                    <button name="action_export"
+                            string="Download"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_pharmacy_drap_catalog"
+              name="DRAP Medicine Catalog"
+              parent="stock.menu_stock_inventory_control"
+              action="action_pharmacy_drap_catalog"
+              sequence="14"/>
+
+    <menuitem id="menu_pharmacy_drap_import"
+              name="DRAP Catalog Import Jobs"
+              parent="stock.menu_warehouse_report"
+              action="action_pharmacy_drap_import"
+              groups="stock.group_stock_manager"
+              sequence="93"/>
+</odoo>

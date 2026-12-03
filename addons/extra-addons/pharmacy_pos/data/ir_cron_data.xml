@@ -9,4 +9,13 @@
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
     </record>
+    <record id="ir_cron_process_pharmacy_drap_import" model="ir.cron">
+        <field name="name">Pharmacy: Process DRAP Catalog Import</field>
+        <field name="model_id" ref="model_pharmacy_drap_import"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process_drap_imports()</field>
+        <field name="active" eval="True"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+    </record>
 </odoo>
